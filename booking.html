@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Lesson | GTA Driving Academy Ontario</title>
+  <link rel="canonical" href="https://gtadrivingacademy.ca/booking.html"/>
+  <meta name="description" content="Book your driving lesson online in minutes. Choose your service, instructor, date and time. Available across Toronto, Mississauga, Brampton and all GTA." />
+  <meta property="og:title" content="Book a Driving Lesson | GTA Driving Academy Ontario" />
+  <meta property="og:description" content="Easy online booking for G2 lessons, Full G training, refresher courses and more. Choose your instructor and time slot." />
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Open+Sans:wght@400;500;600&display=swap"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/dark-mode.css" />
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png"/>
+  <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png"/>
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png"/>
+  <style>
+    .booking-container { max-width:760px; margin:0 auto; }
+    .booking-card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius-lg); padding:48px; box-shadow:var(--shadow-md); }
+
+    /* Service selection cards */
+    .service-select-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:14px; margin-top:16px; }
+    .service-select-card { border:2px solid var(--border); border-radius:var(--radius-md); padding:20px 16px; cursor:pointer; transition:var(--transition); text-align:center; background:var(--white); }
+    .service-select-card:hover { border-color:var(--primary); background:var(--accent2); }
+    .service-select-card.selected { border-color:var(--secondary); background:rgba(232,93,4,0.05); }
+    .service-select-card i { font-size:1.8rem; color:var(--primary); margin-bottom:10px; display:block; transition:var(--transition); }
+    .service-select-card.selected i { color:var(--secondary); }
+    .service-select-card h4 { font-size:0.88rem; margin-bottom:4px; }
+    .service-select-card p { font-size:0.78rem; color:var(--text-muted); margin:0; }
+    #servicePriceDisplay { display:none; align-items:center; flex-wrap:wrap; background:var(--accent2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 16px; margin-top:16px; gap:4px; }
+
+    /* Instructor selection */
+    .instructor-select-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:14px; margin-top:16px; }
+    .instructor-select-card { border:2px solid var(--border); border-radius:var(--radius-md); padding:20px; cursor:pointer; transition:var(--transition); text-align:center; background:var(--white); }
+    .instructor-select-card:hover { border-color:var(--primary); background:var(--accent2); }
+    .instructor-select-card.selected { border-color:var(--secondary); background:rgba(232,93,4,0.05); }
+    .instructor-select-card .inst-avatar { width:60px; height:60px; border-radius:50%; background:linear-gradient(135deg,var(--primary),var(--primary-light)); display:flex; align-items:center; justify-content:center; color:#fff; font-family:var(--font-heading); font-weight:700; font-size:1.1rem; margin:0 auto 12px; transition:var(--transition); }
+    .instructor-select-card.selected .inst-avatar { background:linear-gradient(135deg,var(--secondary),var(--secondary-dark)); }
+    .instructor-select-card h4 { font-size:0.9rem; margin-bottom:4px; }
+    .instructor-select-card p { font-size:0.78rem; color:var(--text-muted); margin:0; }
+
+    /* Time slots */
+    .time-slots-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; margin-top:16px; }
+    .time-slot { border:2px solid var(--border); border-radius:var(--radius-sm); padding:10px; text-align:center; cursor:pointer; font-family:var(--font-heading); font-weight:600; font-size:0.85rem; color:var(--text); transition:var(--transition); background:var(--white); }
+    .time-slot:hover { border-color:var(--primary); background:var(--accent2); }
+    .time-slot.selected { border-color:var(--secondary); background:rgba(232,93,4,0.08); color:var(--secondary); }
+    .time-slot.unavailable { opacity:0.4; cursor:not-allowed; text-decoration:line-through; }
+    .time-slot:disabled { opacity:0.4; cursor:not-allowed; }
+
+    /* Review table */
+    .review-table { width:100%; border-collapse:collapse; }
+    .review-table td { padding:12px 16px; border-bottom:1px solid var(--border); font-size:0.9rem; }
+    .review-table td:first-child { font-weight:600; color:var(--text); width:40%; }
+    .review-table td:last-child { color:var(--text-light); }
+    .review-table tr:last-child td { border-bottom:none; }
+
+    /* Navigation buttons */
+    .booking-nav { display:flex; justify-content:space-between; align-items:center; margin-top:36px; padding-top:24px; border-top:1px solid var(--border); }
+    .booking-nav-left { display:flex; gap:12px; }
+
+    @media(max-width:640px) {
+      .booking-card { padding:24px 16px; }
+      .service-select-grid { grid-template-columns:1fr 1fr; }
+      .instructor-select-grid { grid-template-columns:repeat(2,1fr); gap:10px; }
+      .time-slots-grid { grid-template-columns:repeat(3,1fr); }
+      .booking-nav { flex-direction:column; gap:12px; }
+      .booking-nav .btn { width:100%; justify-content:center; }
+    }
+  </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"GTA Driving Academy","description":"Driving school in Ontario offering G1, G2, Full G and refresher lessons.","url":"https://gtadrivingacademy.ca","telephone":"+14169390201","email":"gtadrivingacademy@gmail.com","areaServed":["Toronto","Scarborough","North York","Etobicoke","Markham","Vaughan","Richmond Hill","Mississauga","Pickering","Ajax"],"address":{"@type":"PostalAddress","addressLocality":"Toronto","addressRegion":"ON","addressCountry":"CA"}}</script>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png"/>
+  <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png"/>
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png"/>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="Main Navigation">
+  <div class="container">
+    <a href="index.html" class="nav-logo" aria-label="GTA Driving Academy Home"><img src="images/logo-full.png" alt="GTA Driving Academy — Drive Safe. Keep Roads Safe. Keep Families Safe." class="nav-logo-img"></a>
+    <ul class="nav-menu" role="menubar">
+      <li><a href="index.html">Home</a></li><li><a href="about.html">Instructors</a></li><li><a href="services.html">Services</a></li>
+      <li><a href="pricing.html">Pricing</a></li><li><a href="videos.html">Videos</a></li><li><a href="blog.html">Blog</a></li>
+      <li><a href="contact.html">Contact</a></li><li><a href="booking.html" class="btn btn-primary btn-sm active">Book a Lesson</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="dark-mode-toggle" id="darkModeToggle" aria-label="Toggle dark mode"><i class="fa-solid fa-moon icon-moon"></i><i class="fa-solid fa-sun icon-sun"></i></button>
+      <button class="hamburger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<header class="page-hero" role="banner">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><i class="fa-solid fa-chevron-right"></i><span>Book a Lesson</span></nav>
+    <h1>Book Your Driving Lesson</h1>
+    <p>Complete the 5 steps below and we'll confirm your lesson within 1 hour by email and SMS.</p>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <div class="booking-container">
+
+      <!-- PROGRESS INDICATOR -->
+      <div class="booking-progress" role="progressbar" aria-label="Booking steps" aria-valuenow="1" aria-valuemin="1" aria-valuemax="5">
+        <div class="progress-step active">
+          <div class="step-circle active">1</div>
+          <span class="step-label">Service</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="progress-step">
+          <div class="step-circle">2</div>
+          <span class="step-label">Instructor</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="progress-step">
+          <div class="step-circle">3</div>
+          <span class="step-label">Date &amp; Time</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="progress-step">
+          <div class="step-circle">4</div>
+          <span class="step-label">Your Info</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="progress-step">
+          <div class="step-circle">5</div>
+          <span class="step-label">Confirm</span>
+        </div>
+      </div>
+
+      <div class="booking-card" aria-live="polite">
+
+        <!-- =================== STEP 1: SELECT SERVICE =================== -->
+        <div class="booking-step active" id="step1" role="region" aria-labelledby="step1-heading">
+          <div class="booking-step-title">
+            <div class="section-tag">Step 1 of 5</div>
+            <h2 id="step1-heading">Select Your Service</h2>
+            <p style="color:var(--text-light)">Choose the driving program that fits your current licence stage and goals.</p>
+          </div>
+
+          <input type="hidden" id="selectedService" />
+          <span class="form-error" id="serviceError" role="alert"></span>
+
+          <div class="service-select-grid" role="radiogroup" aria-label="Select driving service">
+            <div class="service-select-card" data-service="g1-prep" role="radio" aria-checked="false" tabindex="0" aria-label="G1 Test Coaching - Free online resources">
+              <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+              <h4>G1 Test Coaching</h4>
+              <p>$45 · 1 hour</p>
+            </div>
+            <div class="service-select-card" data-service="g2-single" role="radio" aria-checked="false" tabindex="0" aria-label="G2 Single Lesson - $55 per hour">
+              <i class="fa-solid fa-car" aria-hidden="true"></i>
+              <h4>G2 Single Lesson</h4>
+              <p>$55 · 1 hour</p>
+            </div>
+            <div class="service-select-card" data-service="mock-test" role="radio" aria-checked="false" tabindex="0" aria-label="Mock Test - $55 per hour">
+              <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i>
+              <h4>Mock Test</h4>
+              <p>$55 · 1 hour</p>
+            </div>
+            <div class="service-select-card" data-service="g2-5pack" role="radio" aria-checked="false" tabindex="0" aria-label="G2 Five Lesson Package - $260">
+              <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+              <h4>G2 — 5-Pack</h4>
+              <p>$260 · 5 hours</p>
+            </div>
+            <div class="service-select-card" data-service="g2-10pack" role="radio" aria-checked="false" tabindex="0" aria-label="G2 Ten Lesson Package - $500 Most Popular">
+              <i class="fa-solid fa-star" aria-hidden="true"></i>
+              <h4>G2 — 10-Pack ⭐</h4>
+              <p>$500 · 10 hours</p>
+            </div>
+            <div class="service-select-card" data-service="g2-20pack" role="radio" aria-checked="false" tabindex="0" aria-label="G2 Twenty Lesson Package - $900 Best Value">
+              <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+              <h4>G2 — 20-Pack</h4>
+              <p>$900 · Best Value</p>
+            </div>
+            <div class="service-select-card" data-service="full-g" role="radio" aria-checked="false" tabindex="0" aria-label="Full G Highway Training - $185">
+              <i class="fa-solid fa-road" aria-hidden="true"></i>
+              <h4>Full G Highway</h4>
+              <p>$185 · 1.5 hours</p>
+            </div>
+            <div class="service-select-card" data-service="refresher" role="radio" aria-checked="false" tabindex="0" aria-label="Refresher Lesson - $55">
+              <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
+              <h4>Refresher Lesson</h4>
+              <p>$55 · 1 hour</p>
+            </div>
+            <div class="service-select-card" data-service="winter-clinic" role="radio" aria-checked="false" tabindex="0" aria-label="Winter Driving Clinic - $120">
+              <i class="fa-solid fa-snowflake" aria-hidden="true"></i>
+              <h4>Winter Clinic</h4>
+              <p>$120 · 3 hours</p>
+            </div>
+          </div>
+
+          <div id="servicePriceDisplay" aria-live="polite"></div>
+        </div>
+
+        <!-- =================== STEP 2: SELECT INSTRUCTOR =================== -->
+        <div class="booking-step" id="step2" role="region" aria-labelledby="step2-heading">
+          <div class="booking-step-title">
+            <div class="section-tag">Step 2 of 5</div>
+            <h2 id="step2-heading">Choose Your Instructor</h2>
+            <p style="color:var(--text-light)">All instructors are certified, background-checked, and highly rated. Pick who feels right for you.</p>
+          </div>
+
+          <span class="form-error" id="instructorError" role="alert"></span>
+
+          <div class="instructor-select-grid" role="radiogroup" aria-label="Select instructor">
+            <div class="instructor-select-card" data-instructor="Wais Bashari" role="radio" aria-checked="false" tabindex="0">
+              <div class="inst-avatar"><img src="images/headshots/bashari-headshot.jpg" alt="Wais Bashari"></div>
+              <h4>Wais Bashari</h4>
+              <p>Instructor &amp; Founder</p>
+              <p style="margin-top:6px">G1, G2, Full G, Winter</p>
+            </div>
+            <div class="instructor-select-card" data-instructor="Fahim Yarzai" role="radio" aria-checked="false" tabindex="0">
+              <div class="inst-avatar"><img src="images/headshots/yarzai-headshot.jpg" alt="Fahim Yarzai"></div>
+              <h4>Fahim Yarzai</h4>
+              <p>Instructor &amp; Founder</p>
+              <p style="margin-top:6px">G2, Refresher, Seniors</p>
+            </div>
+            <div class="instructor-select-card" data-instructor="No Preference" role="radio" aria-checked="false" tabindex="0">
+              <div class="inst-avatar" aria-hidden="true"><i class="fa-solid fa-shuffle" style="font-size:1.2rem"></i></div>
+              <h4>No Preference</h4>
+              <p>Assign me the next available instructor</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- =================== STEP 3: DATE & TIME =================== -->
+        <div class="booking-step" id="step3" role="region" aria-labelledby="step3-heading">
+          <div class="booking-step-title">
+            <div class="section-tag">Step 3 of 5</div>
+            <h2 id="step3-heading">Select Date &amp; Time</h2>
+            <p style="color:var(--text-light)">Choose your preferred lesson date and a time slot. Grey slots are unavailable.</p>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="bookingDate">Preferred Date <span aria-hidden="true">*</span></label>
+              <input type="date" class="form-control" id="bookingDate" aria-required="true" />
+              <span class="form-error" id="dateError" role="alert"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Preferred Time <span aria-hidden="true">*</span></label>
+              <span class="form-error" id="timeError" role="alert"></span>
+              <div class="time-slots-grid" role="radiogroup" aria-label="Available time slots">
+                <button class="time-slot" type="button" aria-label="8:00 AM">8:00 AM</button>
+                <button class="time-slot" type="button" aria-label="9:00 AM">9:00 AM</button>
+                <button class="time-slot" type="button" aria-label="10:00 AM">10:00 AM</button>
+                <button class="time-slot" type="button" aria-label="11:00 AM">11:00 AM</button>
+                <button class="time-slot unavailable" type="button" disabled aria-label="12:00 PM - unavailable">12:00 PM</button>
+                <button class="time-slot" type="button" aria-label="1:00 PM">1:00 PM</button>
+                <button class="time-slot" type="button" aria-label="2:00 PM">2:00 PM</button>
+                <button class="time-slot unavailable" type="button" disabled aria-label="3:00 PM - unavailable">3:00 PM</button>
+                <button class="time-slot" type="button" aria-label="4:00 PM">4:00 PM</button>
+                <button class="time-slot" type="button" aria-label="5:00 PM">5:00 PM</button>
+                <button class="time-slot" type="button" aria-label="6:00 PM">6:00 PM</button>
+                <button class="time-slot" type="button" aria-label="7:00 PM">7:00 PM</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-info" style="margin-top:16px">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i> Grey time slots are already booked. For live availability, connect this booking to <a href="https://calendly.com" target="_blank" rel="noopener">Calendly</a> or <a href="https://simplybook.me" target="_blank" rel="noopener">SimplyBook.me</a> (see README for setup instructions).
+          </div>
+        </div>
+
+        <!-- =================== STEP 4: STUDENT INFO =================== -->
+        <div class="booking-step" id="step4" role="region" aria-labelledby="step4-heading">
+          <div class="booking-step-title">
+            <div class="section-tag">Step 4 of 5</div>
+            <h2 id="step4-heading">Your Information</h2>
+            <p style="color:var(--text-light)">We need a few details to prepare your lesson and send you confirmation.</p>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="bName">Full Name <span aria-hidden="true">*</span></label>
+              <input type="text" class="form-control" id="bName" placeholder="Jane Smith" required aria-required="true" autocomplete="name" />
+              <span class="form-error" id="bNameError" role="alert"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bEmail">Email Address <span aria-hidden="true">*</span></label>
+              <input type="email" class="form-control" id="bEmail" placeholder="jane@email.com" required aria-required="true" autocomplete="email" />
+              <span class="form-error" id="bEmailError" role="alert"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="bPhone">Phone Number <span aria-hidden="true">*</span></label>
+              <input type="tel" class="form-control" id="bPhone" placeholder="+1 (416) 555-0000" required aria-required="true" autocomplete="tel" />
+              <span class="form-error" id="bPhoneError" role="alert"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bLicence">Ontario Licence Number</label>
+              <input type="text" class="form-control" id="bLicence" placeholder="e.g. S9999-99999-99901" aria-describedby="licenceHelp" />
+              <small id="licenceHelp" style="color:var(--text-muted);font-size:0.78rem">Optional — helps instructor prepare your lesson</small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="bAddress">Pickup Address <span aria-hidden="true">*</span></label>
+            <input type="text" class="form-control" id="bAddress" placeholder="123 Main St, Toronto, ON M1A 1A1" autocomplete="street-address" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="bGoals">Learning Goals / Special Notes</label>
+            <textarea class="form-control" id="bGoals" rows="3" placeholder="e.g. Preparing for G2 test in 6 weeks. Nervous about parallel parking and 3-point turns. First lesson ever."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-check">
+              <input type="checkbox" id="smsBkOptin" />
+              <span>Send me SMS lesson reminders (highly recommended — free service)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- =================== STEP 5: REVIEW & CONFIRM =================== -->
+        <div class="booking-step" id="step5" role="region" aria-labelledby="step5-heading">
+          <div class="booking-step-title">
+            <div class="section-tag">Step 5 of 5</div>
+            <h2 id="step5-heading">Review &amp; Confirm</h2>
+            <p style="color:var(--text-light)">Please double-check your booking details below before confirming.</p>
+          </div>
+
+          <div style="background:var(--accent);border-radius:var(--radius-md);overflow:hidden;margin-bottom:24px">
+            <table class="review-table" role="table" aria-label="Booking summary">
+              <tbody>
+                <tr><td>Service</td><td id="reviewService">—</td></tr>
+                <tr><td>Price</td><td id="reviewPrice" style="font-weight:700;color:var(--secondary)">—</td></tr>
+                <tr><td>Instructor</td><td id="reviewInstructor">—</td></tr>
+                <tr><td>Date &amp; Time</td><td id="reviewDateTime">—</td></tr>
+                <tr><td>Student Name</td><td id="reviewName">—</td></tr>
+                <tr><td>Email</td><td id="reviewEmail">—</td></tr>
+                <tr><td>Phone</td><td id="reviewPhone">—</td></tr>
+                <tr><td>Licence #</td><td id="reviewLicence">—</td></tr>
+                <tr><td>Learning Goals</td><td id="reviewGoals" style="font-style:italic">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="alert alert-warning">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <strong>Payment:</strong> Payment is collected at the start of your first lesson. We accept cash, e-Transfer, Visa, Mastercard, and Amex.
+          </div>
+
+          <div class="alert alert-info">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            <strong>Demo mode:</strong> This form currently sends via email. To accept live bookings with real-time scheduling, connect to <a href="https://calendly.com" target="_blank" rel="noopener">Calendly</a> or <a href="https://simplybook.me" target="_blank" rel="noopener">SimplyBook.me</a>. See the README for setup instructions.
+          </div>
+
+          <div class="form-group" style="margin-top:20px">
+            <label class="form-check">
+              <input type="checkbox" id="confirmTerms" required aria-required="true" />
+              <span>I have read and agree to the <a href="pricing.html#refund-heading">cancellation policy</a> and <a href="terms.html">terms of service</a>. <span aria-hidden="true">*</span></span>
+            </label>
+          </div>
+
+          <p style="font-size:0.8rem;color:var(--text-muted);margin-top:12px"><i class="fa-solid fa-lock" aria-hidden="true"></i> Your personal information is securely encrypted and never shared.</p>
+        </div>
+
+        <!-- NAVIGATION BUTTONS -->
+        <div class="booking-nav">
+          <div class="booking-nav-left">
+            <button class="btn btn-outline-primary" id="bookingPrev" style="display:none" aria-label="Go to previous step">
+              <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Back
+            </button>
+          </div>
+          <button class="btn btn-primary btn-lg" id="bookingNext" aria-label="Go to next step">
+            Continue <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+          <button class="btn btn-primary btn-lg" id="bookingSubmit" style="display:none" aria-label="Confirm booking">
+            <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Confirm My Booking
+          </button>
+        </div>
+
+      </div><!-- /.booking-card -->
+
+      <!-- TRUST SIGNALS BELOW FORM -->
+      <div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin-top:32px;text-align:center">
+        <div class="trust-badge"><i class="fa-solid fa-lock" aria-hidden="true"></i><span>Secure Booking</span></div>
+        <div class="trust-badge"><i class="fa-solid fa-certificate" aria-hidden="true"></i><span>Ministry Approval In Process</span></div>
+        <div class="trust-badge"><i class="fa-solid fa-star" aria-hidden="true"></i><span>5-Star Rated</span></div>
+        <div class="trust-badge"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i><span>Fully Insured</span></div>
+      </div>
+
+      <!-- CALENDLY ALTERNATIVE EMBED (optional) -->
+      <!--
+      <div style="margin-top:48px">
+        <div class="section-header">
+          <div class="section-tag">Or Book Instantly</div>
+          <h3>Use Our Live Booking Calendar</h3>
+          <p>Pick any available slot in real-time via Calendly.</p>
+        </div>
+        <div class="calendly-inline-widget" data-url="https://calendly.com/YOUR_CALENDLY_LINK" style="min-width:320px;height:700px;"></div>
+        <script type="text/javascript" src="https://assets.calendly.com/assets/external/widget.js" async></script>
+      </div>
+      -->
+
+    </div><!-- /.booking-container -->
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand"><a href="index.html" class="nav-logo" style="margin-bottom:16px;display:inline-flex"><div class="footer-logo-wrap"><img src="images/logo-full.png" alt="GTA Driving Academy" class="footer-logo-img"></div></a><p>Ontario driving school serving the GTA.</p></div>
+      <div><h4>Quick Links</h4><ul class="footer-links"><li><a href="index.html"><i class="fa-solid fa-chevron-right"></i> Home</a></li><li><a href="services.html"><i class="fa-solid fa-chevron-right"></i> Services</a></li><li><a href="pricing.html"><i class="fa-solid fa-chevron-right"></i> Pricing</a></li><li><a href="booking.html"><i class="fa-solid fa-chevron-right"></i> Book a Lesson</a></li></ul></div>
+      <div><h4>Resources</h4><ul class="footer-links"><li><a href="videos.html"><i class="fa-solid fa-chevron-right"></i> Free Videos</a></li><li><a href="blog.html"><i class="fa-solid fa-chevron-right"></i> Blog &amp; Tips</a></li><li><a href="contact.html"><i class="fa-solid fa-chevron-right"></i> Contact Us</a></li></ul></div>
+      <div><h4>Contact</h4><div class="footer-contact-item"><i class="fa-solid fa-phone"></i><div><a href="tel:+14169390201" style="color:rgba(255,255,255,0.65)">+1 (416) 939-0201</a></div></div><div class="footer-contact-item"><i class="fa-solid fa-envelope"></i><div><a href="mailto:gtadrivingacademy@gmail.com" style="color:rgba(255,255,255,0.65)">gtadrivingacademy@gmail.com</a></div></div><div class="footer-contact-item"><i class="fa-solid fa-clock"></i><div>Mon–Sat: 8am–7pm · Sun: 9am–5pm</div></div></div>
+    </div>
+    <div class="approval-notice" role="note"><strong>Important notice:</strong> GTA Driving Academy and its curriculum, including our Beginner Driver Education (BDE) program, are <strong>not yet approved by the Ontario Ministry of Transportation (MTO)</strong>. Our approval application is in process. Until approval is granted, our courses are not a Ministry-approved BDE course and do not qualify for a G2 waiting-period reduction or an approved-course insurance discount. We will update this notice when our status changes.</div>
+    <div class="footer-bottom"><p>&copy; <span id="year">2025</span> GTA Driving Academy. All rights reserved.</p><div class="footer-bottom-links"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="accessibility.html">Accessibility</a></div></div>
+  </div>
+</footer>
+
+<a href="https://wa.me/14169390201?text=Hi%2C%20I%27m%20interested%20in%20driving%20lessons!" class="whatsapp-fab" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i><span class="whatsapp-tooltip">Chat on WhatsApp</span></a>
+
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script src="js/main.js"></script>
+<script src="js/booking.js"></script>
+<script src="js/chatbot.js" defer></script>
+</body>
+</html>
