@@ -4,11 +4,16 @@
 [build]
   publish = "."
 
-# Redirect all 404s to index (for SPA-style navigation if needed)
+# Send www to the main domain (one canonical version for Google)
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+  from = "https://www.gtadrivingacademy.ca/*"
+  to = "https://gtadrivingacademy.ca/:splat"
+  status = 301
+  force = true
+
+# NOTE: the old catch-all "/* -> /index.html (200)" rule was removed. It made every
+# mistyped URL return the homepage with a 200 status (a "soft 404"). Missing pages
+# now return a real 404 and show 404.html.
 
 # Security headers
 [[headers]]
@@ -19,6 +24,7 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
 
 # Cache static assets
 [[headers]]
